@@ -198,6 +198,9 @@ fieldset {
     background-color: #bbb;
     color: #fff;
     font-family: "Trebuchet MS", sans-serif;
+    /* ナビゲーションバーのリンクと同じ高さ（行の高さ 20px + 上下 5px）。
+       リンクの余白ではなく行の高さで取るので、折り返してリンクのない行ができても高さがそろう */
+    line-height: 30px;
     margin-bottom: 15px;
     text-align: center;
 }
@@ -208,10 +211,10 @@ fieldset {
 }
 
 /* ページ送りのリンク（paginate プラグインが class="paginate" を付ける）。
-   帯に余白を持たせず、リンクの余白で帯の高さを作る（hover の白地が帯の上下いっぱいになる） */
+   帯にもリンクにも上下の余白を持たせない（hover の白地が行の高さいっぱいになる） */
 #pagenation a.paginate {
     display: inline-block;
-    padding: 5px 10px;
+    padding: 0 10px;
     text-decoration: none;
     white-space: nowrap;
 }
