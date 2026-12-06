@@ -102,6 +102,7 @@ article footer p {
 
 #footer a.paginate:hover,
 #footer a.paginate:focus {
+  border-color: red;
   color: red;
 }
 
