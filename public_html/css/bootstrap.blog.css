@@ -193,12 +193,14 @@ fieldset {
  pagenation
 ********************/
 
+/* 上のナビゲーションバー（.navbar）と同じ見た目にする：灰色の帯に青いリンク、hover で白地 */
 #pagenation {
-    padding: 4px;
     background-color: #bbb;
-    color: #333;
+    color: #fff;
     font-family: "Trebuchet MS", sans-serif;
-    font-size: 0.9em;
+    /* ナビゲーションバーのリンクと同じ高さ（行の高さ 20px + 上下 5px）。
+       リンクの余白ではなく行の高さで取るので、折り返してリンクのない行ができても高さがそろう */
+    line-height: 30px;
     margin-bottom: 15px;
     text-align: center;
 }
@@ -208,22 +210,18 @@ fieldset {
     display: none;
 }
 
-/* ページ送りのリンク（paginate プラグインが class="paginate" を付ける） */
+/* ページ送りのリンク（paginate プラグインが class="paginate" を付ける）。
+   帯にもリンクにも上下の余白を持たせない（hover の白地が行の高さいっぱいになる） */
 #pagenation a.paginate {
     display: inline-block;
-    /* 狭い画面で折り返したときに、上下のリンクがくっつかないようにする */
-    margin: 2px 0;
-    padding: 2px 10px;
-    background-color: #fff;
-    color: #333;
+    padding: 0 10px;
     text-decoration: none;
     white-space: nowrap;
 }
 
 #pagenation a.paginate:hover,
 #pagenation a.paginate:focus {
-    background-color: #000;
-    color: #fff;
+    background-color: #fff;
 }
 
 

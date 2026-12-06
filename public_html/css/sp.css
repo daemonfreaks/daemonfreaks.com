@@ -88,13 +88,17 @@ article footer p {
   display: none;
 }
 
-/* ページ送りのリンク（paginate プラグインが class="paginate" を付ける） */
+/* ページ送り（paginate プラグインが class="paginate" を付けたリンクを出す）。
+   ヘッダーのリンク（#header a）と同じ見た目にする：白い文字、下線なし、hover で赤
+   （キーボードで操作するときのために、focus でも赤にする）。
+   リンクでない「Page 2 of 128」は、リンクと見分けがつくように罫線と同じ灰色にする */
+#footer nav p:first-child {
+  color: gray;
+}
+
 #footer a.paginate {
   display: inline-block;
-  margin: 2px 0;
-  padding: 4px 10px;
-  border: 1px solid gray;
-  border-radius: 5px;
+  padding: 4px 8px;
   color: white;
   text-decoration: none;
   white-space: nowrap;
@@ -102,7 +106,6 @@ article footer p {
 
 #footer a.paginate:hover,
 #footer a.paginate:focus {
-  border-color: red;
   color: red;
 }
 
