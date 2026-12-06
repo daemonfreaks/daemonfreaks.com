@@ -89,7 +89,8 @@ article footer p {
 }
 
 /* ページ送り（paginate プラグインが class="paginate" を付けたリンクを出す）。
-   ヘッダーのリンク（#header a）と同じ見た目にする：白い文字、下線なし、hover で赤。
+   ヘッダーのリンク（#header a）と同じ見た目にする：白い文字、下線なし、hover で赤
+   （キーボードで操作するときのために、focus でも赤にする）。
    リンクでない「Page 2 of 128」は、リンクと見分けがつくように罫線と同じ灰色にする */
 #footer nav p:first-child {
   color: gray;
