@@ -196,13 +196,34 @@ fieldset {
 #pagenation {
     padding: 4px;
     background-color: #bbb;
-    color: #ffffff;
-    text-decoration: none;
+    color: #333;
     font-family: "Trebuchet MS", sans-serif;
     font-size: 0.9em;
-    padding-left: 5px;
     margin-bottom: 15px;
     text-align: center;
+}
+
+/* 1ページに収まる一覧にはページ送りが出ないので、空の帯だけが残らないようにする */
+#pagenation:empty {
+    display: none;
+}
+
+/* ページ送りのリンク（paginate プラグインが class="paginate" を付ける） */
+#pagenation a.paginate {
+    display: inline-block;
+    /* 狭い画面で折り返したときに、上下のリンクがくっつかないようにする */
+    margin: 2px 0;
+    padding: 2px 10px;
+    background-color: #fff;
+    color: #333;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+#pagenation a.paginate:hover,
+#pagenation a.paginate:focus {
+    background-color: #000;
+    color: #fff;
 }
 
 

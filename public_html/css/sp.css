@@ -83,6 +83,29 @@ article footer p {
   text-align: center;
 }
 
+/* 1ページに収まる一覧にはページ送りが出ないので、空の段落の余白を残さない */
+#footer nav p:empty {
+  display: none;
+}
+
+/* ページ送りのリンク（paginate プラグインが class="paginate" を付ける） */
+#footer a.paginate {
+  display: inline-block;
+  margin: 2px 0;
+  padding: 4px 10px;
+  border: 1px solid gray;
+  border-radius: 5px;
+  color: white;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#footer a.paginate:hover,
+#footer a.paginate:focus {
+  border-color: red;
+  color: red;
+}
+
 #footer nav .five { font-size: 125%; }
 #footer nav .ten {font-size: 150%; }
 #footer nav .twenty {font-size: 200%; }
