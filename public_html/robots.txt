@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://www.daemonfreaks.com/blog/sitemap.xml
