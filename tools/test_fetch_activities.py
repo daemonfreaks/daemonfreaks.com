@@ -110,6 +110,12 @@ class ParseDateTest(unittest.TestCase):
             datetime(2026, 11, 25, 14, 10, tzinfo=timezone.utc),
         )
 
+    def test_github_utc_suffix(self):
+        self.assertEqual(
+            parse_date("2026-11-25 14:10:00 UTC"),
+            datetime(2026, 11, 25, 14, 10, tzinfo=timezone.utc),
+        )
+
     def test_iso8601_offset(self):
         self.assertEqual(
             parse_date("2026-11-25T23:10:00+09:00"),
@@ -317,8 +323,12 @@ class CollectTest(unittest.TestCase):
                 "".join(rss_item("a%d" % d, d) for d in range(1, 9))),
             "https://b.example/feed": rss2_with_items(
                 "".join(rss_item("b%d" % d, d, hour=13) for d in range(1, 8))),
+            "https://c.example/feed": rss2_with_items(
+                "".join(rss_item("c%d" % d, d, hour=14) for d in range(1, 7))),
         })
-        items, failed = collect(FEEDS, [], fetch)
+        feed_c = {"source": "C", "feed_url": "https://c.example/feed",
+                  "source_url": "https://c.example/"}
+        items, failed = collect(FEEDS + [feed_c], [], fetch)
         self.assertEqual(MAX_ITEMS, 10)
         self.assertEqual(len(items), 10)
         self.assertEqual(titles(items)[:3], ["a8", "b7", "a7"])
@@ -332,9 +342,9 @@ class CollectTest(unittest.TestCase):
             "https://b.example/feed": rss2_with_items(rss_item("b1", 1) + rss_item("b2", 2)),
         })
         items, failed = collect(FEEDS, [], fetch)
-        self.assertEqual(MAX_PER_SOURCE, 5)
+        self.assertEqual(MAX_PER_SOURCE, 4)
         self.assertEqual(
-            titles(items), ["a21", "a20", "a19", "a18", "a17", "b2", "b1"])
+            titles(items), ["a21", "a20", "a19", "a18", "b2", "b1"])
 
     def test_same_title_and_url_shown_once(self):
         # GitHub は同じ PR への活動を同じタイトルとリンクで何度も出す。
@@ -350,6 +360,25 @@ class CollectTest(unittest.TestCase):
         items, failed = collect(FEEDS, [], fetch)
         self.assertEqual(titles(items), ["same", "a1"])
         self.assertEqual(items[0]["published"], "2026-11-20T12:00:00Z")
+
+    def test_github_same_day_and_repository_shows_only_newest(self):
+        # 日付は日本時間で区切る（15:00Z で翌日になる）。
+        item = (
+            "<item><title>%s</title><link>https://github.com/%s</link>"
+            "<pubDate>2026-11-%sZ</pubDate></item>"
+        )
+        fetch = fake_fetch({
+            "https://a.example/feed": rss2_with_items(
+                item % ("next-day", "me/x/issues/4", "20T15:00:00")
+                + item % ("newest", "me/x/pull/3", "20T14:59:59")
+                + item % ("other-repo", "me/y/issues/1", "20T10:00:00")
+                + item % ("older", "me/x/issues/2", "19T15:00:00")
+                + item % ("previous-day", "me/x/issues/1", "19T14:59:59")),
+            "https://b.example/feed": rss2_with_items(""),
+        })
+        items, failed = collect(FEEDS, [], fetch)
+        self.assertEqual(
+            titles(items), ["next-day", "newest", "other-repo", "previous-day"])
 
     def test_failed_feed_keeps_previous(self):
         fetch = fake_fetch({
@@ -479,9 +508,9 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 0)
         data = self.read()
         self.assertRegex(data["generated"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
-        self.assertEqual(titles(data["items"]), ["日本語", "日本語"])
+        self.assertEqual(titles(data["items"]), ["日本語", "日本語", "日本語"])
         self.assertEqual(
-            sorted(item["source"] for item in data["items"]), ["Booklog", "GitHub"])
+            sorted(item["source"] for item in data["items"]), ["Blog", "Booklog", "GitHub"])
         with open(self.path, encoding="utf-8") as f:
             self.assertIn("日本語", f.read())
 
@@ -494,7 +523,7 @@ class MainTest(unittest.TestCase):
         code, stderr = self.run_main(fetch)
         self.assertEqual(code, 1)
         self.assertIn("GitHub", stderr)
-        self.assertEqual(titles(self.read()["items"]), ["b"])
+        self.assertEqual(titles(self.read()["items"]), ["b", "b"])
 
     def test_failed_feed_keeps_items_from_existing_file(self):
         self.run_main(lambda url: rss2_with_items(rss_item("first", 10)))
@@ -504,7 +533,7 @@ class MainTest(unittest.TestCase):
 
         code, _ = self.run_main(fetch)
         self.assertEqual(code, 1)
-        self.assertEqual(titles(self.read()["items"]), ["first", "first"])
+        self.assertEqual(titles(self.read()["items"]), ["first", "first", "first"])
 
     def test_no_temp_file_left(self):
         self.run_main(lambda url: rss2_with_items(rss_item("a", 10)))
