@@ -13,7 +13,7 @@ import sys
 import tempfile
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 # 取得するフィード。足すときはここに 1 行加える。
@@ -31,13 +31,18 @@ FEEDS = [
         "feed_url": "https://github.com/daemonfreaks.atom",
         "source_url": "https://github.com/daemonfreaks",
     },
+    {
+        "source": "Blog",
+        "feed_url": "https://www.daemonfreaks.com/blog/index.atom",
+        "source_url": "https://www.daemonfreaks.com/blog/",
+    },
 ]
 
 # 書き出す件数（全フィードを混ぜた新しい順）。
 MAX_ITEMS = 10
 # 1 つのフィードから使う件数。更新の多いフィードが一覧を埋めて、
 # 更新の少ないフィードが出なくなるのを防ぐ。
-MAX_PER_SOURCE = 5
+MAX_PER_SOURCE = 4
 
 TIMEOUT_SECONDS = 20
 # フィード 1 つの応答の上限。これを超えたら取得失敗として扱う。
@@ -56,8 +61,8 @@ def parse_date(text):
         return None
     parsed = None
     try:
-        # 3.8 は末尾の Z を読めないので置き換える。
-        parsed = datetime.fromisoformat(re.sub(r"[Zz]$", "+00:00", text))
+        # 3.8 は末尾の Z を読めないので置き換える。GitHub は " UTC" で終わる日時も出す。
+        parsed = datetime.fromisoformat(re.sub(r"([Zz]| UTC)$", "+00:00", text))
     except ValueError:
         try:
             parsed = parsedate_to_datetime(text)
@@ -181,14 +186,25 @@ def load_previous(path):
 
 
 def _newest_unique(entries):
-    """新しい順に並べ、タイトルとリンクが同じものは新しいほうだけ残す。"""
+    """新しい順に並べ、タイトルとリンクが同じものは新しいほうだけ残す。
+
+    GitHub の項目は、同じ日（日本時間）・同じリポジトリでも最新の 1 件だけ残す。
+    """
     seen = set()
+    seen_repos = set()
     unique = []
     for entry in sorted(entries, key=lambda e: e["published"], reverse=True):
         key = (entry["title"], entry["url"])
-        if key not in seen:
-            seen.add(key)
-            unique.append(entry)
+        if key in seen:
+            continue
+        repo = re.match(r"https://github\.com/[^/]+/[^/?#]+", entry["url"])
+        if repo:
+            day = (parse_date(entry["published"]) + timedelta(hours=9)).date()
+            if (day, repo.group()) in seen_repos:
+                continue
+            seen_repos.add((day, repo.group()))
+        seen.add(key)
+        unique.append(entry)
     return unique
 
 
